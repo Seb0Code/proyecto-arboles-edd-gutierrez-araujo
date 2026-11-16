@@ -14,4 +14,8 @@ namespace string_utils {
     // devuelve maxFields + 1 sin escribir fuera del arreglo
     int splitLine(const std::string& line, char delimiter,std::string fields[], const int maxFields);
 
+    // Funcion que convierte un string ('text') a un tipo de dato entero ('out'). 
+    // Devuelve false si el parsing no fue exitoso (no fue posible convertir todo el texto a entero)
+    // Acepta negativos (el rango lo revisa el validador).
+    bool tryParseInt(const std::string& text, int& out);
 }

@@ -1,5 +1,6 @@
 #include "string_utils.hpp"
 #include <cctype>
+#include <climits> 
 
 std::string string_utils::trim(const std::string& text) {
     // Crear una variable de texto auxiliar
@@ -71,4 +72,48 @@ int string_utils::splitLine(const std::string& line, char delimiter,std::string 
 
     // Retornar la cantidad de campos extraidos de line
     return fields_counter;
+}
+
+bool string_utils::tryParseInt(const std::string& text, int& out) {
+    // Validar texto vacío
+    if (text.empty()) return false;
+
+    // Declarar una variable d eposicion y una variable para almacenar el signo
+    size_t i = 0;
+    int signo = 1;
+
+    // Si el texto posee un signo al inicio (+ o -)
+    if (text[0] == '-') {
+        signo = -1; // Colocamos el signo negativo
+        i = 1; // Adelantamos la posicion en 1
+    } else if (text[0] == '+') {
+        i = 1; // Adelantamos la posicion en 1
+    }
+
+    // Si solo había un signo en la cadena
+    if (i == text.length()) return false; // Retornar false indicando error en el parsing
+
+    // Declarar una variable de tamaño long long ya que es capaz de almacenar valores mas grandes que el tipo int
+    long long acumulador = 0; 
+
+    // Recorrer los caracteres sobrantes uno por uno
+    for (; i < text.length(); ++i) { // No se declara variable para el for ya que se usa la variable de posicion declarada antes
+        
+        unsigned char c = static_cast<unsigned char>(text[i]); // Convertir a unsigner char
+
+        // Si hay un caracter que no es un diigto retornar error (false)
+        if (!std::isdigit(c)) return false;
+
+        // Convertir el carácter a número de forma segura y acumular
+        int digito = c - '0';
+        acumulador = acumulador * 10 + digito;
+
+        // Si el numero superó el límite de un int retornar false
+        if (signo == 1 && acumulador > INT_MAX) return false;
+        if (signo == -1 && (-acumulador) < INT_MIN) return false;
+    }
+
+    // Guardar el reultado final y devolver true
+    out = static_cast<int>(acumulador * signo);
+    return true;
 }
