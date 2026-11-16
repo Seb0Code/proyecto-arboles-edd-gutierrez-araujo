@@ -1,9 +1,9 @@
 #include "member.hpp"
 
-//Constructor por defecto
+//Constructor por defecto (Para inicializar nodos vacios)
 
 Member::Member(){
-    this->id = -1;
+    this->id = -1; //(Simboliza un nodo vacio, si tiene -1 como id sabemos eso)
     this->name = "";
     this->last_name = "";
     this->gender = ' ';
@@ -74,4 +74,44 @@ bool Member::isBoss() const{
     return this->is_boss;
 }
 
-//Setters
+//Setters (Sin  validaciones (Antes de usar estos setters ya se valida en otro archivo))
+
+void Member::setId(int id){
+this->id = id;
+}
+
+void Member::setName(string name){
+    this->name = name;
+}
+
+void Member::setLastName(string ln){
+    this->last_name = ln;
+}
+
+void Member::setGender(char g){
+this->gender = g;
+}
+
+void Member::setAge(short int age){
+this->age = age;
+}
+
+void Member::setIdBoss(int id){
+    this->id_boss = id;
+}
+
+void Member::setIsDead(bool isdead){
+this->is_dead = isdead;
+}
+
+void Member::setInJail(bool injail){
+    this->in_jail = injail;
+}
+
+void Member::setWasBoss(bool wasboss){
+    this->was_boss = wasboss;
+}
+
+void Member::setIsBoss(bool isboss){
+    this->is_boss = isboss;
+}
