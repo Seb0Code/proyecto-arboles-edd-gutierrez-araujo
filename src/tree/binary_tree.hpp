@@ -1,5 +1,4 @@
-#ifndef BINARY_TREE_HPP
-#define BINARY_TREE_HPP
+#pragma once
 #include "../models/member.hpp"
 
 struct Node{
@@ -76,4 +75,4 @@ class BinaryTree{
 
 
 
-#endif
+

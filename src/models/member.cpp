@@ -17,7 +17,7 @@ Member::Member(){
 
 //Constructor con parametros
 
-Member::Member(int id, string name, string last_name, char gender, short int age, int id_boss, bool is_dead, bool in_jail,
+Member::Member(int id, const std::string& name, const std::string& last_name, char gender, short int age, int id_boss, bool is_dead, bool in_jail,
 bool was_boss, bool is_boss){
     this->id = id;
     this->name = name;
@@ -38,11 +38,11 @@ int Member::getId() const{
     return this->id;
 }
 
-string Member::getName() const{
+std::string Member::getName() const{
     return this->name;
 }
 
-string Member::getLastName() const{
+std::string Member::getLastName() const{
     return this->last_name;
 }
 
@@ -80,11 +80,11 @@ void Member::setId(int id){
 this->id = id;
 }
 
-void Member::setName(string name){
+void Member::setName(const std::string& name){
     this->name = name;
 }
 
-void Member::setLastName(string ln){
+void Member::setLastName(const std::string& ln){
     this->last_name = ln;
 }
 
