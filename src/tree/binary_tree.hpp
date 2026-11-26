@@ -26,7 +26,11 @@ class BinaryTree{
     Node* findByIdRecursive(Node* current, int id) const;
     void destroyTree(Node* current); //Postorden
     void traverseAliveRecursive(Node* current, void (*visit)(const Member&)) const; //Preorden, Callback.
-
+    // Helpers privados para sucesión
+    bool isEligibleFree(Node* node) const;
+    Node* findFirstEligibleInSubtree(Node* current, bool allow_jail) const;
+    Node* findNodeWithTwoFreeSuccessors(Node* current) const;
+    
     public:
     //Constructor
     BinaryTree();
