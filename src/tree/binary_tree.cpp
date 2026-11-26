@@ -96,4 +96,57 @@ bool BinaryTree::insertMember(const Member& member) {
     return true;
 }
 
-  
+//Recorrido en Preorden mostrando solo miembros vivos
+void BinaryTree::traverseSuccession(void (*visit)(const Member&)) const {
+    if (visit == nullptr) {
+        return;
+    }
+    traverseAliveRecursive(this->root, visit);
+}
+
+void BinaryTree::traverseAliveRecursive(Node* current, void (*visit)(const Member&)) const {
+    if (current == nullptr) {
+        return;
+    }
+
+    if (!current->member.isDead()) {
+        visit(current->member);
+    }
+
+    traverseAliveRecursive(current->left, visit);
+    traverseAliveRecursive(current->right, visit);
+}
+
+//Verifica si un nodo es elegible como jefe libre (vivo, libre y edad <= 70)
+bool BinaryTree::isEligibleFree(Node* node) const {
+    if (node == nullptr) {
+        return false;
+    }
+    return !node->member.isDead() &&
+           !node->member.inJail() &&
+           node->member.getAge() <= 70;
+}
+
+//Busca el primer sucesor elegible en un subarbol (libre o en carcel segun allow_jail)
+Node* BinaryTree::findFirstEligibleInSubtree(Node* current, bool allow_jail) const {
+    if (current == nullptr) {
+        return nullptr;
+    }
+
+    if (!allow_jail) {
+        if (isEligibleFree(current)) {
+            return current;
+        }
+    } else {
+        if (!current->member.isDead() && current->member.inJail()) {
+            return current;
+        }
+    }
+
+    Node* found_left = findFirstEligibleInSubtree(current->left, allow_jail);
+    if (found_left != nullptr) {
+        return found_left;
+    }
+
+    return findFirstEligibleInSubtree(current->right, allow_jail);
+}
