@@ -150,3 +150,31 @@ Node* BinaryTree::findFirstEligibleInSubtree(Node* current, bool allow_jail) con
 
     return findFirstEligibleInSubtree(current->right, allow_jail);
 }
+
+//Busca el primer nodo con dos sucesores libres y devuelve su primer sucesor elegible
+Node* BinaryTree::findNodeWithTwoFreeSuccessors(Node* current) const {
+    if (current == nullptr) {
+        return nullptr;
+    }
+
+    bool left_free = (current->left != nullptr && !current->left->member.isDead() && !current->left->member.inJail());
+    bool right_free = (current->right != nullptr && !current->right->member.isDead() && !current->right->member.inJail());
+
+    if (left_free && right_free) {
+        Node* candidate = findFirstEligibleInSubtree(current->left, false);
+        if (candidate != nullptr) {
+            return candidate;
+        }
+        candidate = findFirstEligibleInSubtree(current->right, false);
+        if (candidate != nullptr) {
+            return candidate;
+        }
+    }
+
+    Node* found_left = findNodeWithTwoFreeSuccessors(current->left);
+    if (found_left != nullptr) {
+        return found_left;
+    }
+
+    return findNodeWithTwoFreeSuccessors(current->right);
+}
