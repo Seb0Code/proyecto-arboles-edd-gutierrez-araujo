@@ -178,3 +178,96 @@ Node* BinaryTree::findNodeWithTwoFreeSuccessors(Node* current) const {
 
     return findNodeWithTwoFreeSuccessors(current->right);
 }
+
+//Evalua y asigna automaticamente el nuevo jefe si el actual muere, cae preso o pasa de 70 anos
+bool BinaryTree::updateSuccession() {
+    if (this->root == nullptr) {
+        return false;
+    }
+
+    if (this->currentBoss == nullptr) {
+        Node* initial_boss = findFirstEligibleInSubtree(this->root, false);
+        if (initial_boss == nullptr) {
+            initial_boss = findFirstEligibleInSubtree(this->root, true);
+        }
+        if (initial_boss != nullptr) {
+            this->currentBoss = initial_boss;
+            this->currentBoss->member.setIsBoss(true);
+            return true;
+        }
+        return false;
+    }
+
+    if (isEligibleFree(this->currentBoss)) {
+        return true;
+    }
+
+    Node* new_boss = nullptr;
+
+    //1. Subarbol del jefe actual (izquierda luego derecha)
+    new_boss = findFirstEligibleInSubtree(this->currentBoss->left, false);
+    if (new_boss == nullptr) {
+        new_boss = findFirstEligibleInSubtree(this->currentBoss->right, false);
+    }
+
+    //2. Subir por ancestros: revisar subarbol del hermano sucesor y luego el hermano mismo
+    Node* child = this->currentBoss;
+    Node* ancestor = this->currentBoss->parent;
+    while (new_boss == nullptr && ancestor != nullptr) {
+        Node* sibling = (ancestor->left == child) ? ancestor->right : ancestor->left;
+        if (sibling != nullptr) {
+            new_boss = findFirstEligibleInSubtree(sibling->left, false);
+            if (new_boss == nullptr) {
+                new_boss = findFirstEligibleInSubtree(sibling->right, false);
+            }
+            if (new_boss == nullptr && isEligibleFree(sibling)) {
+                new_boss = sibling;
+            }
+        }
+        child = ancestor;
+        ancestor = ancestor->parent;
+    }
+
+    //3. Respaldo: nodo con dos sucesores libres o primer miembro libre en el arbol
+    if (new_boss == nullptr) {
+        new_boss = findNodeWithTwoFreeSuccessors(this->root);
+    }
+    if (new_boss == nullptr) {
+        new_boss = findFirstEligibleInSubtree(this->root, false);
+    }
+
+    //4. Ultimo recurso: sucesores y jefes vivos en la carcel, empezando por los mas cercanos
+    if (new_boss == nullptr) {
+        new_boss = findFirstEligibleInSubtree(this->currentBoss->left, true);
+        if (new_boss == nullptr) {
+            new_boss = findFirstEligibleInSubtree(this->currentBoss->right, true);
+        }
+        child = this->currentBoss;
+        ancestor = this->currentBoss->parent;
+        while (new_boss == nullptr && ancestor != nullptr) {
+            Node* sibling = (ancestor->left == child) ? ancestor->right : ancestor->left;
+            if (sibling != nullptr) {
+                new_boss = findFirstEligibleInSubtree(sibling, true);
+            }
+            child = ancestor;
+            ancestor = ancestor->parent;
+        }
+        if (new_boss == nullptr) {
+            new_boss = findFirstEligibleInSubtree(this->root, true);
+        }
+    }
+
+    if (new_boss != nullptr) {
+        this->currentBoss->member.setIsBoss(false);
+        this->currentBoss->member.setWasBoss(true);
+
+        this->currentBoss = new_boss;
+        this->currentBoss->member.setIsBoss(true);
+        return true;
+    }
+
+    this->currentBoss->member.setIsBoss(false);
+    this->currentBoss->member.setWasBoss(true);
+    this->currentBoss = nullptr;
+    return false;
+}
