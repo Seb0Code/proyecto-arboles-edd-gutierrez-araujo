@@ -271,3 +271,23 @@ bool BinaryTree::updateSuccession() {
     this->currentBoss = nullptr;
     return false;
 }
+
+//Actualiza datos de un miembro sin modificar id ni id_boss
+bool BinaryTree::updateMember(int id, const Member& updated_data) {
+    Node* target = findById(id);
+    if (target == nullptr) {
+        return false;
+    }
+
+    target->member.setName(updated_data.getName());
+    target->member.setLastName(updated_data.getLastName());
+    target->member.setGender(updated_data.getGender());
+    target->member.setAge(updated_data.getAge());
+    target->member.setIsDead(updated_data.isDead());
+    target->member.setInJail(updated_data.inJail());
+    target->member.setWasBoss(updated_data.wasBoss());
+    target->member.setIsBoss(updated_data.isBoss());
+
+    updateSuccession();
+    return true;
+}
