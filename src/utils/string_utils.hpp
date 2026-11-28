@@ -1,6 +1,8 @@
 #pragma once
 
 #include <string>
+#include <cctype>
+#include <algorithm>
 
 namespace string_utils {
 
@@ -18,4 +20,19 @@ namespace string_utils {
     // Devuelve false si el parsing no fue exitoso (no fue posible convertir todo el texto a entero)
     // Acepta negativos (el rango lo revisa el validador).
     bool tryParseInt(const std::string& text, int& out);
+
+    // Convertir caracter a mayusculas
+    char toUpper(char c);
+
+    // Convertir caracter a minusculas
+    char toLower(char c);
+
+    // Convertir cadena a mayusculas
+    std::string toUpper(std::string text);
+
+    // Convertir cadena a minusculas
+    std::string toLower(std::string text);
+
+    // Elimina espacios repetidos entre palabras y recorta los espacios externos
+    std::string normalizeSpaces(const std::string &input);
 }

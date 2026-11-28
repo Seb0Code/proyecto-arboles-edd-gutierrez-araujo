@@ -117,3 +117,48 @@ bool string_utils::tryParseInt(const std::string& text, int& out) {
     out = static_cast<int>(acumulador * signo);
     return true;
 }
+
+char string_utils::toUpper(char c) {
+    return static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+}
+
+char string_utils::toLower(char c) {
+    return static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+}
+
+std::string string_utils::toUpper(std::string text) {
+    std::transform(text.begin(), text.end(), text.begin(), [](unsigned char c) {
+        return static_cast<char>(std::toupper(c));
+    });
+    return text;
+}
+
+std::string string_utils::toLower(std::string text) {
+    std::transform(text.begin(), text.end(), text.begin(), [](unsigned char c) {
+        return static_cast<char>(std::tolower(c));
+    });
+    return text;
+}
+
+std::string string_utils::normalizeSpaces(const std::string &text) {
+    std::string processed_input = trim(text); // Eliminar espacios a los extremos
+    std::string result; // Texto para almacenar los resultados
+    bool spaceFound = false;
+
+    // Recorremos la entrada procesada
+    for (unsigned char c : processed_input) {
+        // Si es un espacio y no se ha encontrado ningun espacio
+        if (std::isspace(c)) {
+            if (!spaceFound) {
+                result += ' '; // Añadimos un espacio al texto final
+                spaceFound = true; // Activamos la bandera para no contar espacios repetidos
+            }
+        } 
+        // Si no, añadir el caracter al texto final
+        else {
+            result += static_cast<char>(c); 
+            spaceFound = false; // Desactiva la bandera para que se active al encontrar el primer espacio nuevamente
+        }
+    }
+    return result;
+}
