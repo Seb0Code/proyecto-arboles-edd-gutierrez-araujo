@@ -1,1 +1,13 @@
 id,name,last_name,gender,age,id_boss,is_dead,in_jail,was_boss,is_boss
+1,Antonio,Rossi,H,71,0,0,0,1,0
+2,Marco,Rossi,H,45,1,0,0,0,1
+4,Luca,Rossi,H,25,2,0,0,0,0
+8,Paolo,Rossi,H,19,4,0,0,0,0
+9,Elena,Rossi,M,22,4,0,0,0,0
+5,Sofia,Rossi,M,30,2,0,0,0,0
+3,Giovanni,Rossi,H,52,1,0,1,0,0
+6,Carla,Rossi,M,28,3,0,0,0,0
+10,Franco,Rossi,H,60,6,1,0,0,0
+7,Bruno,Rossi,H,40,3,0,0,0,0
+11,Dario,Rossi,H,21,7,0,0,0,0
+12,Nico,Rossi,H,17,7,0,0,0,0
