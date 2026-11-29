@@ -1,111 +1,123 @@
-# Sistema de Sucesión - Familia de la Mafia Italiana
+# Sucesión familiar mafiosa con árbol binario
 
-Prototipo en **C++** que modela la jerarquía y línea de sucesión de una familia mafiosa mediante un **Árbol Binario** cargado desde un archivo `.csv`. El sistema gestiona automáticamente el cambio de mando ante muerte, encarcelamiento o retiro por edad (+70 años) del jefe actual.
+Proyecto de Estructuras de Datos (C++17). Prototipo de consola que mantiene informada a una familia mafiosa sobre la línea de sucesión del jefe. Los miembros se cargan desde un CSV, se organizan en un árbol binario y el jefe se reasigna automáticamente cuando muere, va a prisión o pasa de 70 años.
 
+No se usa `std::vector`: las colecciones son una lista enlazada propia y un árbol binario propio.
 
+## Compilar y ejecutar
 
----
+Requiere un compilador con C++17 (por ejemplo `g++`). Todos los comandos se ejecutan **desde la raíz del proyecto**, la carpeta que contiene `src/` y `bin/`.
 
-## Características Principales
-
-* **Carga desde CSV:** Lectura y parseo de datos (`id`, `name`, `last_name`, `gender`, `age`, `id_boss`, `is_dead`, `in_jail`, `was_boss`, `is_boss`) para construir el árbol binario en memoria.
-* **Línea de Sucesión:** Visualización ordenada de los miembros vivos candidatos al liderazgo.
-* **Sucesión Automática:** Reasignación del puesto de jefe aplicando reglas de cercanía, libertad, estado vital y límite de edad (70 años), incluyendo respaldo para sucesores en prisión si no quedan candidatos libres.
-* **Edición de Nodos:** Modificación de atributos de cualquier miembro (manteniendo inmutables el `id` y `id_boss`).
-* **Gestión de Memoria:** Implementación pura mediante punteros y estructuras enlazadas (sin uso de `std::vector`).
-
----
-
-## Requisitos Previos
-
-Para compilar y ejecutar este proyecto necesitas tener instalado en tu sistema:
-
-* **Compilador de C++:** `g++` (GCC 9 o superior) o `clang++` con soporte para **C++17** o superior.
-* **Sistema Operativo:** Linux, macOS o Windows (usando MinGW / MSYS2 / WSL).
-* **Git:** Para clonar el repositorio.
-* *Dependencias externas:* Ninguna. Solo utiliza librerías estándar (`<iostream>`, `<fstream>`, `<sstream>`, `<string>`).
-
----
-
-## Estructura del Proyecto
-
-El repositorio respeta la organización requerida con separación de código fuente y binarios/datos:
-
-```text
-nombre_del_repositorio/
-├── bin/
-│   ├── datos.csv           # Archivo CSV con los datos iniciales de prueba
-│   └── programa            # Ejecutable generado tras la compilación (programa.exe en Windows)
-├── src/
-│   ├── main.cpp            # Punto de entrada y menú principal
-│   ├── arbol_sucesion.hpp  # Definición de nodos y clase del Árbol Binario
-│   └── arbol_sucesion.cpp  # Lógica de sucesión, búsqueda y carga de CSV
-└── README.md               # Documentación del proyecto
-```
-
-*(Nota: Asegúrate de actualizar los nombres de los archivos dentro de `src/` y `bin/` en esta sección si usaste otros nombres).*
-
----
-
-## Compilación e Instalación
-
-Sigue estos pasos desde la terminal en la raíz del proyecto para generar el ejecutable dentro de la carpeta `bin/`:
-
-### 1. Clonar el repositorio
 ```bash
-git clone https://github.com
-cd nombre-del-repositorio
+# Con make
+make
+
+# O directamente, sin make
+g++ -std=c++17 -I src $(find src -name '*.cpp') -o bin/programa
 ```
 
-### 2. Compilar el código fuente
-Asegúrate de que la carpeta `bin` exista y ejecuta el compilador apuntando a todos los `.cpp` dentro de `src/`:
+Ejecutar:
 
-**En Linux / macOS:**
 ```bash
-mkdir -p bin
-g++ -std=c++17 -Wall -Wextra src/*.cpp -o bin/programa
+./bin/programa        # Linux / macOS
+bin\programa.exe      # Windows (cmd / PowerShell)
 ```
 
-**En Windows (CMD / PowerShell con MinGW):**
-```powershell
-if not exist bin mkdir bin
-g++ -std=c++17 -Wall -Wextra src/*.cpp -o bin/programa.exe
+El programa lee y escribe con rutas relativas (`bin/familia.csv` y `bin/errores.log`), por eso debe ejecutarse desde la raíz.
+
+## Formato del CSV
+
+Archivo de ejemplo: `bin/familia.csv`. Encabezado y columnas, en este orden:
+
 ```
-
----
-
-## Ejecución y Uso
-
-**Importante:** Como el archivo `.csv` de prueba reside dentro de la carpeta `bin/`, debes ejecutar el programa posicionándote dentro de `bin/` (o asegurándote de que la ruta relativa al `.csv` coincida):
-
-**En Linux / macOS:**
-```bash
-cd bin
-./programa
-```
-
-**En Windows:**
-```powershell
-cd bin
-.\programa.exe
-```
-
-### Formato del archivo `.csv` de prueba (`bin/datos.csv`)
-El programa espera un archivo delimitado por comas con las siguientes 10 columnas:
-
-```csv
 id,name,last_name,gender,age,id_boss,is_dead,in_jail,was_boss,is_boss
-1,Vito,Corleone,H,68,0,0,0,0,1
-2,Sonny,Corleone,H,35,1,0,0,0,0
-3,Michael,Corleone,H,30,1,0,0,0,0
+1,Antonio,Rossi,H,60,0,0,0,0,1
+2,Marco,Rossi,H,40,1,0,0,0,0
 ```
 
-* **`gender`:** `H` (Hombre) o `M` (Mujer).
-* **`is_dead`, `in_jail`, `was_boss`, `is_boss`:** `1` (Sí / Afirmativo) o `0` (No / Negativo).
+| Columna | Regla |
+|---|---|
+| `id` | Entero mayor o igual a 1, único |
+| `name`, `last_name` | De 2 a 50 caracteres; sin dígitos ni puntuación, salvo `'` y `-` |
+| `gender` | `H` o `M` |
+| `age` | Entero de 0 a 120 |
+| `id_boss` | `id` del jefe directo (padre en el árbol). `0` indica la raíz |
+| `is_dead`, `in_jail`, `was_boss`, `is_boss` | `0` o `1` |
 
----
+Reglas del conjunto:
 
-## Autores
+- Exactamente una raíz (`id_boss = 0`).
+- Sin `id` repetidos.
+- Nadie es su propio jefe.
+- Cada miembro tiene como máximo **dos** sucesores.
+- Los registros pueden venir en cualquier orden.
+- El encabezado es opcional al leer, pero debe ser exacto si está. Se aceptan finales de línea `\r\n` y BOM de UTF-8.
 
-* **Sebastián Gutiérrez** - *Parte A* - [@Seb0Code](https://github.com)
-* **David Araujo** - *Parte B* - [@noonecaresok](https://github.com)
+**La carga es todo o nada.** Si hay cualquier error, no se carga nada y el detalle (línea y columna) queda en `bin/errores.log`. Si ya había datos cargados, se conservan.
+
+## Opciones del menú
+
+| Opción | Qué hace |
+|---|---|
+| 1. Cargar archivo CSV | Pide la ruta (Enter usa `bin/familia.csv`) y construye el árbol |
+| 2. Ver línea de sucesión | Lista en preorden solo a los miembros **vivos** y marca al jefe actual |
+| 3. Buscar miembro por ID | Muestra la ficha completa |
+| 4. Editar miembro | Cambia nombre, apellido, género, edad, fallecido y preso (no `id` ni `id_boss`). Muestra el resultado y pide confirmación |
+| 5. Reportar muerte de un miembro | Marca al miembro como fallecido y reasigna el jefe si hace falta |
+| 6. Agregar miembro | Alta en ejecución: el miembro entra vivo y libre, debajo de un jefe existente con lugar |
+| 7. Guardar cambios | Reescribe el CSV (la primera vez conserva una copia `.bak`) |
+| 0. Salir | Si hay cambios sin guardar, ofrece guardar, salir sin guardar o volver |
+
+Las opciones 2 a 7 están bloqueadas hasta cargar un CSV. En las preguntas con `C` se cancela la operación. Al editar, Enter conserva el valor actual.
+
+Después de editar, reportar una muerte o agregar, el programa avisa si cambió el jefe o si la familia quedó sin jefe.
+
+## Reglas de sucesión
+
+Un miembro es **elegible** si está vivo, libre (fuera de la cárcel) y tiene 70 años o menos. Cuando el jefe actual muere, va a prisión o pasa de 70 años, el nuevo jefe se busca en este orden. Se recorre en preorden y el primer sucesor es el hijo izquierdo:
+
+1. En el subárbol del jefe actual (izquierda y luego derecha).
+2. Subiendo por los ancestros: el subárbol de su compañero sucesor y luego el propio compañero.
+3. Respaldo: el primer sucesor libre de un nodo con dos sucesores libres y, si no, el primer miembro libre del árbol.
+4. Si no queda ningún libre, se usan los presos vivos, empezando por los más cercanos al jefe actual.
+5. Si el jefe actual sigue vivo y libre y nadie más puede reemplazarlo, se queda en el puesto aunque pase de 70 años.
+6. Si no hay nadie, la familia queda sin jefe y el programa lo avisa.
+
+El jefe anterior queda con `was_boss = 1` e `is_boss = 0`. Solo hay un jefe a la vez: si el CSV trae cero o varios `is_boss = 1`, o el jefe marcado ya no es elegible, la carga lo ajusta, avisa y marca cambios sin guardar.
+
+## Estructura del proyecto
+
+```
+.
+├── README.md
+├── Makefile
+├── bin/
+│   └── familia.csv          datos de prueba (el ejecutable y errores.log se generan aquí)
+└── src/
+    ├── main.cpp             crea logger, gestor y menú
+    ├── app/                 family_manager       casos de uso: carga, edición, alta, guardado
+    ├── io/                  menu, console_input, console_output, csv_handler
+    ├── tree/                binary_tree, tree_builder      árbol y reglas de sucesión
+    ├── validators/          validator, integrity_rules     validación de campos y del conjunto
+    ├── structures/          linked_list                    lista enlazada propia
+    ├── models/              member
+    └── utils/               string_utils, constants, loggers
+```
+
+Arquitectura por capas: el menú solo habla con el usuario y le pide todo a `FamilyManager`; el gestor posee el árbol y no imprime nada; las capas bajas devuelven resultados y no escriben en consola ni en el log. El menú nunca toca nodos: trabaja con copias de `Member`.
+
+## Decisiones y supuestos
+
+- Los registros desordenados se cargan primero a una lista auxiliar y se insertan en el árbol por pasadas, hasta que no se pueda ubicar a nadie más.
+- Primer sucesor insertado = hijo izquierdo; segundo = hijo derecho. El CSV se guarda en preorden, así que al recargar el árbol conserva su forma.
+- `is_boss` y `was_boss` los maneja la sucesión, no el usuario. Por eso la edición no permite cambiarlos.
+- La línea de sucesión incluye a los presos vivos (aparecen como "Preso") pero un preso solo llega a jefe si no hay ningún libre.
+- Guardar usa un archivo temporal y lo reemplaza en un solo paso; si falla, el original no se modifica. Si el CSV está abierto en Excel, cierra el archivo y reintenta.
+- Los errores y avisos se registran en `bin/errores.log` con el formato `[fecha] [NIVEL] [módulo] mensaje`.
+
+## Reparto del trabajo
+
+| Integrante | Parte |
+|---|---|
+| Sebatian Gutierres | Carga y escritura del CSV, validaciones, logger, gestor general y consola |
+| David Araujo | Árbol binario, construcción del árbol, reglas de sucesión y Modelos |
