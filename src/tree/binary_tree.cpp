@@ -1,4 +1,5 @@
 #include "binary_tree.hpp"
+#include "../utils/constants.hpp"
 
 //Constructor
 BinaryTree::BinaryTree() {
@@ -53,28 +54,38 @@ Node* BinaryTree::findByIdRecursive(Node* current, int id) const {
 }
 
 //Funcion para insertar miembro al arbol binario
-bool BinaryTree::insertMember(const Member& member) {
+InsertResult BinaryTree::insertMember(const Member& member) {
     //Evitar insertar IDs duplicados
     if (findById(member.getId()) != nullptr) {
-        return false;
+        return InsertResult::DUPLICATE_ID;
+    }
+
+    //Con el arbol vacio solo puede entrar la raiz (id_boss = 0); los demas esperan a que exista su jefe
+    if (this->root == nullptr && member.getIdBoss() != Constants::ROOT_BOSS_ID) {
+        return InsertResult::PARENT_NOT_FOUND;
     }
 
     Node* new_node = new Node(member);
 
+    //Un solo jefe: si ya hay uno rastreado, el que llegue despues con is_boss = 1 entra sin la bandera
+    if (new_node->member.isBoss() && this->currentBoss != nullptr) {
+        new_node->member.setIsBoss(false);
+    }
+
     //Si el arbol esta vacio, este miembro es la raiz
     if (this->root == nullptr) {
         this->root = new_node;
-        if (member.isBoss()) {
+        if (new_node->member.isBoss()) {
             this->currentBoss = new_node;
         }
-        return true;
+        return InsertResult::OK;
     }
 
     //Buscar al jefe directo usando id_boss
     Node* boss_node = findById(member.getIdBoss());
     if (boss_node == nullptr) {
         delete new_node;
-        return false;
+        return InsertResult::PARENT_NOT_FOUND;
     }
 
     //Conectar en izquierda o derecha
@@ -86,14 +97,14 @@ bool BinaryTree::insertMember(const Member& member) {
         new_node->parent = boss_node;
     } else {
         delete new_node;
-        return false;
+        return InsertResult::PARENT_FULL;
     }
 
-    if (member.isBoss()) {
+    if (new_node->member.isBoss()) {
         this->currentBoss = new_node;
     }
 
-    return true;
+    return InsertResult::OK;
 }
 
 //Recorrido en Preorden mostrando solo miembros vivos
@@ -124,7 +135,7 @@ bool BinaryTree::isEligibleFree(Node* node) const {
     }
     return !node->member.isDead() &&
            !node->member.inJail() &&
-           node->member.getAge() <= 70;
+           node->member.getAge() <= Constants::RETIREMENT_AGE;
 }
 
 //Busca el primer sucesor elegible en un subarbol (libre o en carcel segun allow_jail)
@@ -257,6 +268,11 @@ bool BinaryTree::updateSuccession() {
         }
     }
 
+    //Si el unico candidato es el propio jefe actual (preso y sin nadie mas), sigue siendo jefe
+    if (new_boss == this->currentBoss) {
+        return true;
+    }
+
     if (new_boss != nullptr) {
         this->currentBoss->member.setIsBoss(false);
         this->currentBoss->member.setWasBoss(true);
@@ -285,9 +301,23 @@ bool BinaryTree::updateMember(int id, const Member& updated_data) {
     target->member.setAge(updated_data.getAge());
     target->member.setIsDead(updated_data.isDead());
     target->member.setInJail(updated_data.inJail());
-    target->member.setWasBoss(updated_data.wasBoss());
-    target->member.setIsBoss(updated_data.isBoss());
+    //is_boss y was_boss no se copian: los maneja updateSuccession
 
     updateSuccession();
     return true;
+}
+
+void BinaryTree::collectPreorderRecursive(const Node* current, LinkedList& out, bool onlyAlive) const {
+    if (current == nullptr) {
+        return;
+    }
+    if (!onlyAlive || !current->member.isDead()) {
+        out.append(current->member);
+    }
+    collectPreorderRecursive(current->left, out, onlyAlive);
+    collectPreorderRecursive(current->right, out, onlyAlive);
+}
+
+void BinaryTree::collectPreorder(LinkedList& out, bool onlyAlive) const {
+    collectPreorderRecursive(this->root, out, onlyAlive);
 }
