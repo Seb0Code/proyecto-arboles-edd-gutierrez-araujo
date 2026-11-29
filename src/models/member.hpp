@@ -36,12 +36,10 @@ bool isBoss() const;
 
 //Setters
 
-void setId(int id);
 void setName(const std::string& name);
 void setLastName(const std::string& last_name);
 void setGender(char gender);
 void setAge(short int age);
-void setIdBoss(int id_boss);
 void setIsDead(bool is_dead);
 void setInJail(bool in_jail);
 void setWasBoss(bool was_boss);

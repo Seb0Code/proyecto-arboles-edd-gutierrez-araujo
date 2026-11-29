@@ -247,6 +247,11 @@ bool BinaryTree::updateSuccession() {
         new_boss = findFirstEligibleInSubtree(this->root, false);
     }
 
+    //Si nadie mas puede ser jefe y el jefe actual esta vivo y libre, se queda como jefe aunque pase de 70
+    if (new_boss == nullptr && !this->currentBoss->member.isDead() && !this->currentBoss->member.inJail()) {
+        return true;
+    }
+
     //4. Ultimo recurso: sucesores y jefes vivos en la carcel, empezando por los mas cercanos
     if (new_boss == nullptr) {
         new_boss = findFirstEligibleInSubtree(this->currentBoss->left, true);

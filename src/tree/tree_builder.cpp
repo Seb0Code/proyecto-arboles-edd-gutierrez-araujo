@@ -13,11 +13,9 @@ bool TreeBuilder::buildFromList(const LinkedList& members_list, BinaryTree& tree
 
         while (current != nullptr) {
             const Member& member = current->getData();
-            if (tree.findById(member.getId()) == nullptr) {
-                if (tree.insertMember(member) == InsertResult::OK) {
-                    inserted_any = true;
-                    ++inserted_count;
-                }
+            if (tree.insertMember(member) == InsertResult::OK) {
+                inserted_any = true;
+                ++inserted_count;
             }
             current = current->getNext();
         }

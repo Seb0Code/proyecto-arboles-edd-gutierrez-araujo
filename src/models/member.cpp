@@ -76,10 +76,6 @@ bool Member::isBoss() const{
 
 //Setters (Sin  validaciones (Antes de usar estos setters ya se valida en otro archivo))
 
-void Member::setId(int id){
-this->id = id;
-}
-
 void Member::setName(const std::string& name){
     this->name = name;
 }
@@ -94,10 +90,6 @@ this->gender = g;
 
 void Member::setAge(short int age){
 this->age = age;
-}
-
-void Member::setIdBoss(int id){
-    this->id_boss = id;
 }
 
 void Member::setIsDead(bool isdead){
