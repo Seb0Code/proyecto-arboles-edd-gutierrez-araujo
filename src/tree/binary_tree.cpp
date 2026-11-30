@@ -224,7 +224,7 @@ bool BinaryTree::updateSuccession() {
         ancestor = ancestor->parent;
     }
 
-    //3. Respaldo: nodo con dos sucesores libres o primer miembro libre en el arbol
+    //3. Respaldo: anterior jefe libre mas cercano (ancestros) o primer miembro libre del arbol
     for (Node* a = this->currentBoss->parent; new_boss == nullptr && a != nullptr; a = a->parent) {
         if (isEligibleFree(a)) {
             new_boss = a;   //anterior jefe libre mas cercano

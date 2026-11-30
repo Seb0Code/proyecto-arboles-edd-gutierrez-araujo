@@ -75,7 +75,9 @@ bool FamilyManager::loadFromCsv(const std::string& path) {
     tree_ = newTree;
     data_loaded_ = true;
 
-    unsaved_changes_ = (csvBossFlags != 1 || csvBossId != treeBossId);
+    unsaved_changes_ = (csvBossFlags != (treeBossId != 0 ? 1 : 0)) ||
+                       (treeBossId != 0 && csvBossId != treeBossId);
+
     if (unsaved_changes_) {
         logger_.warning(LOG_MODULE, "La carga ajusto al jefe: el CSV tenia " + std::to_string(csvBossFlags) +
                         " jefe(s) marcado(s) y el jefe actual es el id " + std::to_string(treeBossId) +

@@ -52,7 +52,7 @@ public:
 
     // Modificaciones
     // 'change' dice si el jefe cambio (o si no quedo ninguno: newBossId = 0)
-    // Edita todo menos el id, id_boss, is_boss ni was_boss
+    // Edita todo menos el id, id_boss
     bool editMember(int id, const Member& newData, BossChange& change);
 
     // Reporta una muerte
