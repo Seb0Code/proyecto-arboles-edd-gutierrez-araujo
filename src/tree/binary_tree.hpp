@@ -33,7 +33,7 @@ class BinaryTree{
     // Helpers privados para sucesión
     bool isEligibleFree(Node* node) const;
     Node* findFirstEligibleInSubtree(Node* current, bool allow_jail) const;
-    Node* findNodeWithTwoFreeSuccessors(Node* current) const;
+    
     
     void collectPreorderRecursive(const Node* current, LinkedList& out, bool onlyAlive) const;
 
