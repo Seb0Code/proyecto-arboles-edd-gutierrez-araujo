@@ -12,9 +12,11 @@ Requiere un compilador con C++17 (por ejemplo `g++`). Todos los comandos se ejec
 # Con make
 make
 
-# O directamente, sin make
+# Directamente en Linux / macOS / Git Bash
 g++ -std=c++17 -I src $(find src -name '*.cpp') -o bin/programa
-```
+
+# Directamente en Windows (PowerShell)
+g++ -std=c++17 -I src (Get-ChildItem -Recurse -Filter *.cpp src).FullName -o bin/programa.exe
 
 Ejecutar:
 
@@ -119,5 +121,5 @@ Arquitectura por capas: el menú solo habla con el usuario y le pide todo a `Fam
 
 | Integrante | Parte |
 |---|---|
-| Sebatian Gutierres | Carga y escritura del CSV, validaciones, logger, gestor general y consola |
+| Sebastián Gutiérrez | Carga y escritura del CSV, validaciones, logger, gestor general y consola |
 | David Araujo | Árbol binario, construcción del árbol, reglas de sucesión y Modelos |
