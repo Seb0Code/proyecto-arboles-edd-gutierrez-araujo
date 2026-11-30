@@ -17,7 +17,7 @@ g++ -std=c++17 -I src $(find src -name '*.cpp') -o bin/programa
 
 # Directamente en Windows (PowerShell)
 g++ -std=c++17 -I src (Get-ChildItem -Recurse -Filter *.cpp src).FullName -o bin/programa.exe
-
+```
 Ejecutar:
 
 ```bash
@@ -64,7 +64,7 @@ Reglas del conjunto:
 | 1. Cargar archivo CSV | Pide la ruta (Enter usa `bin/familia.csv`) y construye el árbol |
 | 2. Ver línea de sucesión | Lista en preorden solo a los miembros **vivos** y marca al jefe actual |
 | 3. Buscar miembro por ID | Muestra la ficha completa |
-| 4. Editar miembro | Cambia nombre, apellido, género, edad, fallecido y preso (no `id` ni `id_boss`). Muestra el resultado y pide confirmación |
+| 4. Editar miembro | Cambia nombre, apellido, género, edad, fallecido, preso, si fue jefe y si es jefe actual (no id ni id_boss). Muestra el resultado y pide confirmación |
 | 5. Reportar muerte de un miembro | Marca al miembro como fallecido y reasigna el jefe si hace falta |
 | 6. Agregar miembro | Alta en ejecución: el miembro entra vivo y libre, debajo de un jefe existente con lugar |
 | 7. Guardar cambios | Reescribe el CSV (la primera vez conserva una copia `.bak`) |
@@ -78,9 +78,9 @@ Después de editar, reportar una muerte o agregar, el programa avisa si cambió 
 
 Un miembro es **elegible** si está vivo, libre (fuera de la cárcel) y tiene 70 años o menos. Cuando el jefe actual muere, va a prisión o pasa de 70 años, el nuevo jefe se busca en este orden. Se recorre en preorden y el primer sucesor es el hijo izquierdo:
 
-1. En el subárbol del jefe actual (izquierda y luego derecha).
+1. En el subárbol del jefe actual (izquierda y luego derecha). Si el jefe actual sigue vivo y libre pero pasa de 70 años y no tiene sucesores libres en su subárbol, conserva el cargo.
 2. Subiendo por los ancestros: el subárbol de su compañero sucesor y luego el propio compañero.
-3. Respaldo: el primer sucesor libre de un nodo con dos sucesores libres y, si no, el primer miembro libre del árbol.
+3. Respaldo: el anterior jefe libre más cercano subiendo por sus ancestros y, si no hay ninguno, el primer miembro libre del árbol.
 4. Si no queda ningún libre, se usan los presos vivos, empezando por los más cercanos al jefe actual.
 5. Si el jefe actual sigue vivo y libre y nadie más puede reemplazarlo, se queda en el puesto aunque pase de 70 años.
 6. Si no hay nadie, la familia queda sin jefe y el programa lo avisa.
@@ -112,7 +112,7 @@ Arquitectura por capas: el menú solo habla con el usuario y le pide todo a `Fam
 
 - Los registros desordenados se cargan primero a una lista auxiliar y se insertan en el árbol por pasadas, hasta que no se pueda ubicar a nadie más.
 - Primer sucesor insertado = hijo izquierdo; segundo = hijo derecho. El CSV se guarda en preorden, así que al recargar el árbol conserva su forma.
-- `is_boss` y `was_boss` los maneja la sucesión, no el usuario. Por eso la edición no permite cambiarlos.
+- `is_boss` y `was_boss` pueden editarse desde el menú, pero el sistema garantiza que haya un único jefe activo y reevalúa la sucesión tras cada cambio.
 - La línea de sucesión incluye a los presos vivos (aparecen como "Preso") pero un preso solo llega a jefe si no hay ningún libre.
 - Guardar usa un archivo temporal y lo reemplaza en un solo paso; si falla, el original no se modifica. Si el CSV está abierto en Excel, cierra el archivo y reintenta.
 - Los errores y avisos se registran en `bin/errores.log` con el formato `[fecha] [NIVEL] [módulo] mensaje`.
