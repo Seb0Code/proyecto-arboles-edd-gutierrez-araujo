@@ -193,6 +193,7 @@ bool CsvHandler::writeMembers(const std::string& path, const LinkedList& members
     const std::string tmpPath = path + ".tmp";
     // Crea una ruta para un backup // familia.bak
     const std::string bakPath = fs::path(path).replace_extension(".bak").string();
+    const std::string oldPath = path + ".old";
     std::error_code ec;
 
     // Escribir en el archivo temporal
@@ -221,6 +222,20 @@ bool CsvHandler::writeMembers(const std::string& path, const LinkedList& members
         fs::copy_file(path, bakPath, ec);
         if (ec) {
             logger.warning(LOG_MODULE, "No se pudo crear la copia de seguridad '" + bakPath + "': " + ec.message());
+            ec.clear();
+        }
+    }
+
+    // Mover temporalmente el archivo original si existe para evitar fallos al sobrescribir en Windows
+    bool hadOriginal = fs::exists(path, ec);
+    if (hadOriginal) {
+        fs::remove(oldPath, ec);
+        ec.clear();
+        fs::rename(path, oldPath, ec);
+        if (ec) {
+            logger.error(LOG_MODULE, "no se pudo reemplazar '" + path + "': " + ec.message() + ". El archivo original no se modifico");
+            fs::remove(tmpPath, ec);
+            return false;
         }
     }
 
@@ -229,7 +244,15 @@ bool CsvHandler::writeMembers(const std::string& path, const LinkedList& members
     if (ec) {
         logger.error(LOG_MODULE, "no se pudo reemplazar '" + path + "': " + ec.message() + ". El archivo original no se modifico");
         fs::remove(tmpPath, ec);   // no dejar el temporal suelto
+        if (hadOriginal) {
+            std::error_code restoreEc;
+            fs::rename(oldPath, path, restoreEc);
+        }
         return false;
+    }
+
+    if (hadOriginal) {
+        fs::remove(oldPath, ec);
     }
 
     logger.info(LOG_MODULE, std::to_string(members.getSize()) + " registro(s) escritos en '" + path + "'");
