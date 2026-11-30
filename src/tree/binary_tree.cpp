@@ -128,14 +128,12 @@ void BinaryTree::traverseAliveRecursive(Node* current, void (*visit)(const Membe
     traverseAliveRecursive(current->right, visit);
 }
 
-//Verifica si un nodo es elegible como jefe libre (vivo, libre y edad <= 70)
+//Verifica si un nodo es elegible como jefe libre (vivo y libre)
 bool BinaryTree::isEligibleFree(Node* node) const {
     if (node == nullptr) {
         return false;
     }
-    return !node->member.isDead() &&
-           !node->member.inJail() &&
-           node->member.getAge() <= Constants::RETIREMENT_AGE;
+    return !node->member.isDead() && !node->member.inJail();
 }
 
 //Busca el primer sucesor elegible en un subarbol (libre o en carcel segun allow_jail)
@@ -210,7 +208,22 @@ bool BinaryTree::updateSuccession() {
     }
 
     if (isEligibleFree(this->currentBoss)) {
-        return true;
+        if (this->currentBoss->member.getAge() <= Constants::RETIREMENT_AGE) {
+            return true;
+        }
+        //Jefe libre mayor de 70: pasa al primer sucesor libre de SU arbol; si no hay ninguno, se queda
+        Node* heir = findFirstEligibleInSubtree(this->currentBoss->left, false);
+        if (heir == nullptr) {
+            heir = findFirstEligibleInSubtree(this->currentBoss->right, false);
+        }
+        if (heir == nullptr) {
+            return true;
+        }
+        this->currentBoss->member.setIsBoss(false);
+        this->currentBoss->member.setWasBoss(true);
+        this->currentBoss = heir;
+        this->currentBoss->member.setIsBoss(true);
+        return updateSuccession();   //el heredero tambien puede ser mayor de 70
     }
 
     Node* new_boss = nullptr;
@@ -240,16 +253,13 @@ bool BinaryTree::updateSuccession() {
     }
 
     //3. Respaldo: nodo con dos sucesores libres o primer miembro libre en el arbol
-    if (new_boss == nullptr) {
-        new_boss = findNodeWithTwoFreeSuccessors(this->root);
+    for (Node* a = this->currentBoss->parent; new_boss == nullptr && a != nullptr; a = a->parent) {
+        if (isEligibleFree(a)) {
+            new_boss = a;   //anterior jefe libre mas cercano
+        }
     }
     if (new_boss == nullptr) {
         new_boss = findFirstEligibleInSubtree(this->root, false);
-    }
-
-    //Si nadie mas puede ser jefe y el jefe actual esta vivo y libre, se queda como jefe aunque pase de 70
-    if (new_boss == nullptr && !this->currentBoss->member.isDead() && !this->currentBoss->member.inJail()) {
-        return true;
     }
 
     //4. Ultimo recurso: sucesores y jefes vivos en la carcel, empezando por los mas cercanos
@@ -284,7 +294,8 @@ bool BinaryTree::updateSuccession() {
 
         this->currentBoss = new_boss;
         this->currentBoss->member.setIsBoss(true);
-        return true;
+        //Si el nuevo jefe esta libre pero pasa de 70, cede a su primer sucesor libre (solo desciende, no hay bucle)
+        return isEligibleFree(new_boss) ? updateSuccession() : true;
     }
 
     this->currentBoss->member.setIsBoss(false);
@@ -306,7 +317,17 @@ bool BinaryTree::updateMember(int id, const Member& updated_data) {
     target->member.setAge(updated_data.getAge());
     target->member.setIsDead(updated_data.isDead());
     target->member.setInJail(updated_data.inJail());
-    //is_boss y was_boss no se copian: los maneja updateSuccession
+    target->member.setWasBoss(updated_data.wasBoss());
+
+    //is_boss: solo puede haber un jefe. Marcar a otro lo convierte en jefe; quitarselo al jefe actual no hace nada
+    if (updated_data.isBoss() && target != this->currentBoss) {
+        if (this->currentBoss != nullptr) {
+            this->currentBoss->member.setIsBoss(false);
+            this->currentBoss->member.setWasBoss(true);
+        }
+        this->currentBoss = target;
+        target->member.setIsBoss(true);
+    }
 
     updateSuccession();
     return true;

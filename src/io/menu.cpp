@@ -399,6 +399,28 @@ void Menu::editMember() {
     // Si el usuario ingreso un valor correcto se modifica la copia
     if (result == Ask::VALUE) copy.setInJail(flag);
 
+    result = askField(std::string("Fue jefe 0=no 1=si [") + (copy.wasBoss() ? "1" : "0") + "]: ", true, [&](const std::string& t) {
+        return Validator::isValidBool(t, flag); });
+
+    // Si el usuario cancelo
+    if (result == Ask::CANCEL) { notice("[AVISO] Edicion cancelada. No se hicieron cambios."); return; }
+    // Si el usuario ingreso un valor correcto se modifica la copia
+    if (result == Ask::VALUE) copy.setWasBoss(flag);
+
+    result = askField(std::string("Es jefe actual 0=no 1=si [") + (copy.isBoss() ? "1" : "0") + "]: ", true, [&](const std::string& t) {
+        return Validator::isValidBool(t, flag); });
+
+    // Si el usuario cancelo
+    if (result == Ask::CANCEL) { notice("[AVISO] Edicion cancelada. No se hicieron cambios."); return; }
+    // Si el usuario ingreso un valor correcto se modifica la copia
+    if (result == Ask::VALUE) {
+        if (copy.isBoss() && !flag) {
+            ConsoleOutput::printLine("  [AVISO] El jefe actual no puede quedar sin cargo: para cambiarlo, marca a otro miembro como jefe.");
+        } else {
+            copy.setIsBoss(flag);
+        }
+    }
+
     // si no es cancel o value, es keep, entonces se mantienen
 
     // imprimimos detalles de como quedaria
